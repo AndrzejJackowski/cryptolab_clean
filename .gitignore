@@ -1,7 +1,22 @@
-cd C:\Users\Acer\Desktop\cryptolab_clean
-git init
-git add .
-git commit -m "init cryptolab_clean"
-git branch -M main
-git remote add origin https://github.com/<TWOJ_LOGIN>/cryptolab_clean.git
-git push -u origin main
+# Python / venv
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Env / secrets
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Local-only generated / temp
+*.tmp
+*.bak
