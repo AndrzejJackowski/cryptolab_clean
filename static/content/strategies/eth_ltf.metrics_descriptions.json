@@ -1,0 +1,8 @@
+{
+  "total_return": "Całkowity zwrot w badanym okresie.",
+  "cagr": "CAGR — średnioroczna stopa zwrotu (annualizowana).",
+  "max_drawdown": "Max Drawdown — maksymalne obsunięcie od szczytu do dołka.",
+  "volatility_ann": "Zmienność annualizowana na podstawie dziennych stóp zwrotu.",
+  "sharpe_rf0": "Sharpe (rf=0) — relacja zwrotu do ryzyka (zmienności).",
+  "calmar": "Calmar = CAGR / |Max Drawdown|."
+}

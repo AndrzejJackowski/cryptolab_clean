@@ -1,0 +1,16 @@
+{
+  "strategy_id": "eth_ltf",
+  "title": "Strategia ETH-LTF",
+  "layer1": {
+    "headline": "Strategia ETH-LTF",
+    "body": "Maksymalizowanie zysku i minimalizowanie strat to założenia strategii ETH-LTF . Jest to zrównoważony model trenowany i testowany przez AI, który pokazuje bardzo dobrą relację  ryzyka do zysku. Nie zawsze wygrywa z rynkiem, ale w okresie rocznym daje bardzo dobre rezultaty. Testy pokazały, że osiągnął lepsze rezultaty niż porównywalna strategia kup i trzymaj (B&H). Wykres pokazuje zachowanie strategii ETH-LTF na tle kursu od 1 stycznia 2025 roku do chwili obecnej. W inwestowaniu ważne jest o ograniczanie ryzyka nadmiernych strat. Na kolejne stronie \"Live\" podane są aktualne najważniejsze wskaźniki strategii ETH-LTF  aktualizowane codziennie. Na kolejnej stronie \"Pythia\" możesz sprawdzić prognozę tej strategii na najbliższą dobę: być long czy flat."
+  },
+  "layer2": {
+    "headline": "Strategia ETH-LTF — Live",
+    "body": "Wskaźniki strategii ETH-LTF"
+  },
+  "layer3": {
+    "headline": "Strategia ETH-LTF — Pythia",
+    "body": "Pythia przekazuje sygnały zgodnie ze strategią  ETH-LTF. Prognozuje czy być na rynku - pozycja Long, czy wyjść z rynku- pozycja Flat. Prognoza jest robiona na następną dobę czasu UTC. Prognoza oparta jest o model strategii  ETH-LTF. Pythia pokazuje sygnały, które były generowane w przeszłości od 1 stycznia 2025 roku do tworzenia kolejnych dziennych linii wykresu. Stanu inwestycji pokazanej na wykresie został wygenerowany w oparciu o dane historyczne. Nie dają one gwarancji zysku w przyszłości. Sygnały strategii  ETH-LTF  należy traktować jak dodatkowe, a nie jedyne źródło informacji do podejmowania decyzji inwestycyjnych. Warto obserwować zachowanie tej strategii w przyszłości i porównywać uzyskane wskaźniki."
+  }
+}
