@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CryptoLab — PRO</title>
+</head>
+<body style="margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#d8d8de; color:#0b0f14;">
+  <div style="max-width:900px; margin:24px auto; padding:0 12px;">
+    <div style="background:#fff; border-radius:16px; padding:16px; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+      <h2 style="margin:0 0 10px 0;">PRO (wkrótce)</h2>
+      <p style="margin:0 0 14px 0;">
+        Ta część będzie dostępna dla zalogowanych użytkowników.
+      </p>
+
+      <a href="/login?next={{ next_url|urlencode }}"
+         style="display:inline-block; padding:10px 12px; border-radius:12px; background:#0b2540; color:#fff; font-weight:900; text-decoration:none;">
+        Zaloguj się
+      </a>
+
+      <a href="{{ url_for('strategy', asset=asset, strategy=strategy, view='static') }}"
+         style="display:inline-block; padding:10px 12px; border-radius:12px; background:#fff; border:1px solid rgba(0,0,0,0.14); color:#0b2540; font-weight:900; text-decoration:none; margin-left:8px;">
+        Wróć do Static
+      </a>
+    </div>
+  </div>
+</body>
+</html>

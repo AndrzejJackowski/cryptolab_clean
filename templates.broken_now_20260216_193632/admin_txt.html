@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AdminTxt — CryptoLab</title>
+  <style>
+    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#d8d8de; color:#0b0f14; }
+    .wrap{ max-width:1100px; margin:0 auto; padding:14px 14px 28px; }
+    .topbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:14px; border-bottom:1px solid rgba(0,0,0,0.10); position:sticky; top:0; background:#d8d8de; z-index:999; }
+    .brand{ font-weight:1000; font-size:18px; color:#0b2540; }
+    .select, .input{ background:#fff; border:1px solid rgba(0,0,0,0.14); border-radius:12px; padding:10px 12px; font-weight:800; outline:none; }
+    .btn{ border:none; cursor:pointer; border-radius:12px; padding:10px 14px; font-weight:1000; background:#0b2540; color:#fff; }
+    .btn.secondary{ background:#fff; color:#0b2540; border:1px solid rgba(0,0,0,0.14); }
+    .card{ margin-top:14px; border:1px solid rgba(0,0,0,0.10); border-radius:16px; background:#fff; padding:14px; }
+    textarea{ width:100%; min-height:220px; resize:vertical; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-weight:700; }
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 900px){ .row{ grid-template-columns:1fr; } }
+    .muted{ opacity:0.7; font-weight:800; }
+    .pill{ display:inline-block; padding:6px 10px; border-radius:999px; border:1px solid rgba(0,0,0,0.12); background:#fff; font-weight:900; color:#0b2540; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">AdminTxt</div>
+
+    <select class="select" id="assetSelect">
+      {% for a in catalog.keys() %}
+        <option value="{{ a }}" {% if a==asset %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+
+    <select class="select" id="strategySelect">
+      {% for s in (catalog.get(asset) or []) %}
+        <option value="{{ s.id }}" {% if s.id==strategy %}selected{% endif %}>{{ s.label }}</option>
+      {% endfor %}
+    </select>
+
+    <select class="select" id="viewSelect">
+      <option value="live" {% if view=="live" %}selected{% endif %}>Strona 1 — Live (layer1)</option>
+      <option value="drawdown" {% if view=="drawdown" %}selected{% endif %}>Strona 2 — Drawdown (layer2)</option>
+      <option value="pythia" {% if view=="pythia" %}selected{% endif %}>Strona 3 — Pythia (layer3)</option>
+    </select>
+
+    <a class="btn secondary" href="/strategy?asset={{ asset }}&strategy={{ strategy }}&view={{ view }}">Podgląd</a>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="muted">Headline (opcjonalnie)</div>
+          <input class="input" form="saveForm" name="headline" value="{{ headline }}" placeholder="np. Strategia BTC-LTF — Live" />
+          <div style="height:10px"></div>
+          <div class="muted">Body</div>
+          <textarea form="saveForm" name="body" placeholder="Treść opisu…">{{ body }}</textarea>
+        </div>
+
+        <div>
+          <div class="muted">Debug (żeby nigdy nie zgadywać)</div>
+          <div style="height:8px"></div>
+          <div class="pill">meta: {{ meta_path }}</div>
+          <div style="height:8px"></div>
+          <div class="pill">layer_key: {{ layer_key }}</div>
+          <div style="height:8px"></div>
+          <div class="pill">mtime (UTC): {{ meta_mtime_utc }}</div>
+
+          <div style="height:16px"></div>
+          <form id="saveForm" method="POST" action="/admin-txt/save">
+            <input type="hidden" name="asset" value="{{ asset }}" />
+            <input type="hidden" name="strategy" value="{{ strategy }}" />
+            <input type="hidden" name="view" value="{{ view }}" />
+            <button class="btn" type="submit">💾 Zapisz (od razu live)</button>
+          </form>
+
+          <div style="height:12px"></div>
+          <div class="muted">
+            Ten panel zapisuje bezpośrednio do plików meta, z których czyta /strategy.
+            Nie ma osobnego “Publikuj”.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function buildUrl(asset, strategy, view){
+    const u = new URL(window.location.href);
+    u.pathname = "/admin-txt";
+    u.searchParams.set("asset", asset);
+    u.searchParams.set("strategy", strategy);
+    u.searchParams.set("view", view);
+    return u.toString();
+  }
+
+  const assetSelect = document.getElementById("assetSelect");
+  const strategySelect = document.getElementById("strategySelect");
+  const viewSelect = document.getElementById("viewSelect");
+
+  assetSelect.addEventListener("change", () => {
+    window.location.href = buildUrl(assetSelect.value, strategySelect.value, "live");
+  });
+  strategySelect.addEventListener("change", () => {
+    window.location.href = buildUrl(assetSelect.value, strategySelect.value, "live");
+  });
+  viewSelect.addEventListener("change", () => {
+    window.location.href = buildUrl(assetSelect.value, strategySelect.value, viewSelect.value);
+  });
+</script>
+
+</body>
+</html>

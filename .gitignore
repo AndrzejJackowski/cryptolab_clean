@@ -32,3 +32,15 @@ Thumbs.db
 *.log
 *.tmp
 *.bak
+static/_legacy_strategies/
+
+# local backups / temp (VPS)
+*.bak_*
+templates/_bak_*/
+templates/_legacy_templates/
+static/strategies_current/
+static/strategies.bak_*/
+static/content/strategies/*.catalog.json
+static/content/strategies/catalog.json
+static/content/strategies_current.catalog.json
+scripts/

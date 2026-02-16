@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page_title if page_title else "CryptoLab" }}</title>
+  <style>
+    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#d8d8de; color:#0b0f14; }
+    .wrap{ max-width:980px; margin:0 auto; padding:18px 16px 40px; }
+    .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-bottom:1px solid rgba(0,0,0,0.10); background:#d8d8de; position:sticky; top:0; z-index:999; }
+    .brand{ font-weight:1000; font-size:20px; color:#0b2540; text-decoration:none; }
+    .nav a{ margin-left:10px; font-weight:900; color:#0b2540; text-decoration:none; }
+    .card{ margin-top:14px; border:1px solid rgba(0,0,0,0.10); border-radius:16px; padding:16px; background:#fff; }
+    h1{ margin:0 0 10px 0; font-size:22px; }
+    .body{ white-space:pre-wrap; line-height:1.55; font-weight:650; color:#1b2733; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="/strategy?asset=BTC&strategy=ltf&view=live">CryptoLab</a>
+    <div class="nav">
+      <a href="/about">O nas</a>
+      <a href="/legal">Regulamin</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h1>{{ page_headline if page_headline else "Strona" }}</h1>
+      <div class="body">{{ page_body if page_body else "Brak treści — uzupełnij w AdminTxt." }}</div>
+    </div>
+  </div>
+</body>
+</html>

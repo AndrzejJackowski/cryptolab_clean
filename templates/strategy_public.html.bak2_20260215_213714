@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CryptoLab — Strategy</title>
+
+  <style>
+    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#d8d8de; color:#0b0f14; }
+    .topbar{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:14px 16px; border-bottom:1px solid rgba(0,0,0,0.10);
+      position:sticky; top:0; background:#d8d8de; z-index:999;
+      gap:12px;
+    }
+    .brand{ font-weight:900; font-size:20px; color:#0b2540; }
+    .controls{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .select{
+      background:#fff; border:1px solid rgba(0,0,0,0.14);
+      border-radius:12px; padding:10px 12px; font-weight:800; outline:none;
+    }
+    .auth{ font-weight:800; opacity:0.9; }
+
+    .wrap{ max-width:1100px; margin:16px auto; padding:0 12px; }
+    .card{
+      background:#fff; border-radius:18px; padding:18px;
+      box-shadow:0 6px 14px rgba(0,0,0,0.08);
+    }
+
+    .header-row{
+      display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .h1{
+      font-weight:900; font-size:34px; margin:0;
+      letter-spacing:0.2px;
+    }
+    .nav{
+      display:flex; gap:10px; align-items:center;
+    }
+    .btn{
+      text-decoration:none;
+      padding:10px 14px; border-radius:12px;
+      font-weight:900; border:1px solid rgba(0,0,0,0.14);
+      background:#fff; color:#0b2540;
+      display:inline-flex; align-items:center; gap:8px;
+      cursor:pointer;
+    }
+    .btn.primary{ background:#0b2540; color:#fff; border-color:#0b2540; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr; }
+      .h1{ font-size:28px; }
+    }
+
+    .imgwrap{
+      background:#fff;
+      border:1px solid rgba(0,0,0,0.10);
+      border-radius:16px;
+      padding:10px;
+      overflow:hidden;
+    }
+    img{ max-width:100%; height:auto; display:block; }
+
+    .desc{
+      border:1px solid rgba(0,0,0,0.10);
+      border-radius:16px;
+      padding:14px;
+      background:#fff;
+    }
+    .desc-title{ font-weight:900; margin:0 0 8px 0; }
+    .desc-body{ white-space:pre-wrap; line-height:1.45; font-weight:700; color:#1b2733; }
+
+    .pillrow{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin:10px 0 14px 0;
+    }
+    .pill{
+      padding:8px 12px; border-radius:999px;
+      border:1px solid rgba(0,0,0,0.12);
+      background:#fff; font-weight:900; color:#0b2540;
+    }
+
+    .kpis{
+      display:grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:10px;
+    }
+    @media (max-width: 900px){ .kpis{ grid-template-columns:1fr; } }
+    .kpi{
+      border:1px solid rgba(0,0,0,0.10);
+      border-radius:14px; padding:12px;
+      background:#fff;
+    }
+    .kpi .label{ font-weight:900; opacity:0.85; margin-bottom:6px; }
+    .kpi .val{ font-weight:1000; font-size:22px; }
+    .meta{
+      font-weight:900; opacity:0.8;
+    }
+
+    .signalBox{
+      border:1px solid rgba(0,0,0,0.10);
+      border-radius:16px;
+      padding:14px;
+      background:#fff;
+    }
+    .signalTitle{ font-weight:1000; font-size:18px; margin:0 0 8px 0; }
+    .signalLine{ font-weight:900; line-height:1.45; }
+    .muted{ opacity:0.7; font-weight:900; }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="brand">CryptoLab</div>
+
+    <div class="controls">
+      <select id="assetSelect" class="select">
+        {% for a in catalog.keys() %}
+          <option value="{{ a }}" {{ "selected" if a==asset else "" }}>{{ a }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="strategySelect" class="select">
+        {% for s in (catalog.get(asset) or []) %}
+          <option value="{{ s.id }}" {{ "selected" if s.id==strategy else "" }}>{{ s.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="auth">Logowanie / Rejestracja</div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="header-row">
+        <h1 class="h1">
+          {% if view == "pythia" %}
+            {{ asset }}-{{ strategy|upper }} — Pythia
+          {% elif view == "drawdown" %}
+            {{ asset }}-{{ strategy|upper }} — Drawdown
+          {% else %}
+            {{ asset }}-{{ strategy|upper }}
+          {% endif %}
+        </h1>
+
+        <div class="nav">
+          {% if view == "live" %}
+            <a class="btn primary" href="{{ url_for('strategy', asset=asset, strategy=strategy, view='drawdown') }}">Dalej →</a>
+          {% elif view == "drawdown" %}
+            <a class="btn" href="{{ url_for('strategy', asset=asset, strategy=strategy, view='live') }}">← Wstecz</a>
+            <a class="btn primary" href="{{ url_for('strategy', asset=asset, strategy=strategy, view='pythia') }}">Dalej →</a>
+          {% elif view == "pythia" %}
+            <a class="btn" href="{{ url_for('strategy', asset=asset, strategy=strategy, view='drawdown') }}">← Wstecz</a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if view == "drawdown" and meta_info %}
+        <div class="pillrow">
+          <span class="pill meta">Updated (UTC): {{ meta_info.updated_utc }}</span>
+          <span class="pill meta">Timeframe: {{ meta_info.timeframe }}</span>
+          <span class="pill meta">Window: {{ meta_info.window }}</span>
+        </div>
+      {% endif %}
+
+      {% if view == "live" %}
+        <div class="grid">
+          <div class="imgwrap">
+            <img src="{{ img_live_url }}" alt="Strategy vs Buy & Hold">
+          </div>
+
+          <div class="desc">
+            <h3 class="desc-title">{{ layer_headline if layer_headline else "Opis" }}</h3>
+            <div class="desc-body">{{ layer_body if layer_body else "Brak opisu — uzupełnij w AdminTeksty." }}</div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if view == "drawdown" %}
+        <div class="grid">
+          <div class="imgwrap">
+            <img src="{{ img_drawdown_url }}" alt="Drawdown">
+          </div>
+
+          <div class="desc">
+            <h3 class="desc-title">{{ layer_headline if layer_headline else "Opis" }}</h3>
+            <div class="desc-body">{{ layer_body if layer_body else "Brak opisu — uzupełnij w AdminTeksty." }}</div>
+          </div>
+        </div>
+
+        {% if metrics %}
+          <div style="height:14px"></div>
+          <div class="kpis">
+            {% for k in metrics %}
+              <div class="kpi">
+                <div class="label">{{ k.label }}</div>
+                <div class="val">{{ k.value }}</div>
+                {% if k.sub %}
+                  <div class="muted">{{ k.sub }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+
+      {% if view == "pythia" %}
+        <div class="signalBox" id="signalBox">
+          <div class="signalTitle">Sygnał Pythia</div>
+
+          {% if signal %}
+            <div class="signalLine">Asset: {{ signal.asset if signal.asset else asset }}</div>
+            <div class="signalLine">Signal: {{ signal.signal if signal.signal else "—" }}</div>
+            <div class="signalLine">Risk: {{ signal.risk if signal.risk else "—" }}</div>
+            <div class="signalLine muted">Updated (UTC): {{ signal.updated_utc if signal.updated_utc else "—" }}</div>
+          {% else %}
+            <div class="signalLine muted">Brak danych sygnału (signal_layer3.json).</div>
+          {% endif %}
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="desc">
+          <h3 class="desc-title">{{ layer_headline if layer_headline else "Opis" }}</h3>
+          <div class="desc-body">{{ layer_body if layer_body else "Brak opisu — uzupełnij w AdminTeksty." }}</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    function buildUrl(asset, strategy, view){
+      const u = new URL(window.location.href);
+      u.pathname = "/strategy";
+      u.searchParams.set("asset", asset);
+      u.searchParams.set("strategy", strategy);
+      u.searchParams.set("view", view);
+      return u.toString();
+    }
+
+    const assetSelect = document.getElementById("assetSelect");
+    const strategySelect = document.getElementById("strategySelect");
+
+    assetSelect.addEventListener("change", () => {
+      // po zmianie assetu wracamy na LIVE
+      window.location.href = buildUrl(assetSelect.value, strategySelect.value, "live");
+    });
+
+    strategySelect.addEventListener("change", () => {
+      // po zmianie strategii zostajemy na tym samym view
+      const currentView = "{{ view }}";
+      window.location.href = buildUrl(assetSelect.value, strategySelect.value, currentView || "live");
+    });
+  </script>
+</body>
+</html>
