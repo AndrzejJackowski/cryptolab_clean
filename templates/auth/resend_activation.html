@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Wyślij ponownie link aktywacyjny</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="font-family:system-ui;max-width:520px;margin:40px auto;padding:0 16px">
+  <h1>Wyślij ponownie link aktywacyjny</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div style="padding:10px 12px;margin:10px 0;border-radius:8px;
+          border:1px solid {{ '#f3b3b3' if cat=='error' else '#b7f0c8' }};
+          background: {{ '#fff0f0' if cat=='error' else '#e8fff0' }};">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="post" action="/resend-activation">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>E-mail</label><br>
+    <input name="email" type="email" required
+      style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px"><br><br>
+
+    <button type="submit"
+      style="padding:10px 14px;border:0;border-radius:10px;background:#111;color:#fff;cursor:pointer">
+      Wyślij link
+    </button>
+  </form>
+
+  <p style="margin-top:14px"><a href="/login">Wróć do logowania</a></p>
+</body>
+</html>

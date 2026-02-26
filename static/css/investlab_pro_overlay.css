@@ -1,0 +1,223 @@
+/* =========================
+   InvestLab Pro Overlay 2.0
+   ciemny fintech minimalizm
+   ========================= */
+
+.il-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 9999;
+  font-family: inherit;
+}
+
+.il-overlay.il-overlay--open { display: block; }
+
+.il-overlay__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1200px 600px at 30% 20%, rgba(102, 255, 224, 0.10), transparent 60%),
+    radial-gradient(1000px 500px at 70% 70%, rgba(255, 170, 64, 0.10), transparent 60%),
+    rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: ilFadeIn 220ms ease-out;
+}
+
+.il-modal {
+  position: relative;
+  margin: 7vh auto 0 auto;
+  width: min(720px, calc(100vw - 28px));
+  border-radius: 22px;
+  padding: 26px 26px 20px 26px;
+
+  background: linear-gradient(180deg, rgba(18, 18, 20, 0.92), rgba(10, 10, 12, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 18px 60px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(102, 255, 224, 0.06) inset;
+
+  color: rgba(255, 255, 255, 0.92);
+
+  transform: translateY(10px);
+  opacity: 0;
+  animation: ilPopIn 260ms cubic-bezier(.2,.9,.2,1) forwards;
+  outline: none;
+}
+
+.il-modal::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 22px;
+  padding: 1px;
+  background: linear-gradient(135deg,
+    rgba(102, 255, 224, 0.35),
+    rgba(255, 170, 64, 0.22),
+    rgba(255, 255, 255, 0.10)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.il-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.il-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: rgba(102, 255, 224, 0.95);
+  background: rgba(102, 255, 224, 0.10);
+  border: 1px solid rgba(102, 255, 224, 0.18);
+}
+
+.il-x {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.85);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+.il-x:hover {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(255,255,255,0.16);
+}
+
+.il-title {
+  margin: 10px 0 6px 0;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.il-sub {
+  margin: 0 0 18px 0;
+  color: rgba(255,255,255,0.72);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.il-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 640px) {
+  .il-cards { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+.il-card {
+  display: flex;
+  gap: 10px;
+  padding: 12px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.il-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(102, 255, 224, 0.10);
+  border: 1px solid rgba(102, 255, 224, 0.16);
+  flex: 0 0 auto;
+}
+.il-card__title {
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 2px;
+}
+.il-card__desc {
+  font-size: 12px;
+  color: rgba(255,255,255,0.70);
+  line-height: 1.35;
+}
+
+.il-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.il-btn {
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,0.10);
+  cursor: pointer;
+  font-weight: 650;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.il-btn--primary {
+  background: linear-gradient(135deg, rgba(102, 255, 224, 0.22), rgba(255, 170, 64, 0.18));
+  border-color: rgba(102, 255, 224, 0.22);
+  color: rgba(255,255,255,0.92);
+}
+.il-btn--primary:hover { transform: translateY(-1px); }
+
+.il-btn--ghost {
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.85);
+}
+.il-btn--ghost:hover {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.16);
+}
+
+.il-btn:focus-visible,
+.il-x:focus-visible {
+  outline: 2px solid rgba(102, 255, 224, 0.55);
+  outline-offset: 2px;
+}
+
+.il-btn__arrow { opacity: 0.9; }
+
+.il-footnote {
+  margin-top: 14px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.58);
+}
+.il-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  color: rgba(255,255,255,0.72);
+}
+
+@keyframes ilFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes ilPopIn {
+  to { transform: translateY(0); opacity: 1; }
+}

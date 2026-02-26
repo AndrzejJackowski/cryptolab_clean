@@ -1,4 +1,11 @@
-from __future__ import annotations
+from flask_login import current_user
+from flask_wtf.csrf import CSRFProtect
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.middleware.proxy_fix import ProxyFix
+from services.stats import log_page_view
+from auth.models import db, User
+from flask_login import LoginManager
 
 import json
 import os
@@ -13,12 +20,98 @@ BASE_DIR = Path(__file__).resolve().parent
 
 app = Flask(__name__)
 
-@app.after_request
-def _add_debug_headers(resp):
-    # Debug: pozwala sprawdzić, że to NA PEWNO ta instancja odpowiada
-    resp.headers["X-CryptoLab-App"] = "cryptolab_clean"
-    return resp
 
+
+
+
+# --- cookies: bezpieczeństwo sesji (essential) ---
+app.config.update(
+    SESSION_COOKIE_SECURE=True,      # tylko HTTPS
+    SESSION_COOKIE_HTTPONLY=True,    # JS nie czyta
+    SESSION_COOKIE_SAMESITE="Lax",   # dobre domyślne
+)
+# --- /cookies ---
+
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+def get_client_ip():
+    # real IP (Nginx) zwykle w X-Forwarded-For (pierwszy adres)
+    xff = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    return xff or (request.remote_addr or "")
+
+# --- Security: CSRF + Rate limiting ---
+csrf = CSRFProtect()
+csrf.init_app(app)
+
+limiter = Limiter(
+    key_func=get_client_ip,
+    app=app,
+    default_limits=["200 per day", "50 per hour"],
+    storage_uri=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
+)
+# --------------------------------------
+# === AUTH + DB ===
+import os
+
+# Ładuj konfigurację (DATABASE_URL -> SQLALCHEMY_DATABASE_URI)
+try:
+    from config import Config
+    app.config.from_object(Config)
+except Exception:
+    # Fallback jeśli config.py nie zadziała
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "CHANGE_ME")
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("SQLALCHEMY_DATABASE_URI") or os.environ.get("DATABASE_URL") or (_raise_missing_db())
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["VISITOR_SALT"] = os.environ.get("VISITOR_SALT", "CHANGE_ME_SALT")
+
+# Twardy fallback: jeśli URI nadal puste, ustaw z env lub sqlite
+if not app.config.get("SQLALCHEMY_DATABASE_URI"):
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("SQLALCHEMY_DATABASE_URI") or os.environ.get("DATABASE_URL") or (_raise_missing_db())
+
+db.init_app(app)
+
+login_manager = LoginManager()
+login_manager.login_view = "auth.login_get"
+login_manager.init_app(app)
+
+# --- register auth blueprint (login/register/account) ---
+from auth.routes import bp as auth_bp
+app.register_blueprint(auth_bp)
+# --- end register auth blueprint ---
+
+# --- auto-logout for inactive/deleted accounts ---
+from flask import request, redirect, url_for, flash, session
+from flask_login import current_user, logout_user
+
+@app.before_request
+def kick_inactive_users():
+    # pozwól wejść na auth endpoints i statyczne
+    path = request.path or ""
+    if path.startswith("/static/") or path.startswith("/health"):
+        return None
+    if path.startswith("/login") or path.startswith("/register") or path.startswith("/forgot-password") or path.startswith("/reset-password"):
+        return None
+
+    if current_user.is_authenticated and (not current_user.is_active):
+        # HARD KICK: wyloguj + wyczyść sesję + wyczyść cookies
+        logout_user()
+        session.clear()
+        flash("Twoje konto jest nieaktywne lub zostało usunięte. Zaloguj się ponownie.", "error")
+        resp = redirect(url_for("auth.login_get", next=""))
+        resp.delete_cookie("remember_token")
+        resp.delete_cookie("session")
+        return resp
+# --- end auto-logout ---
+
+@login_manager.user_loader
+def load_user(user_id: str):
+    try:
+        u = User.query.get(int(user_id))
+        # HARD BLOCK: nie ładuj nieaktywnych/usuniętych
+        if not u or (getattr(u, "is_active", True) is False):
+            return None
+        return u
+    except Exception:
+        return None
 app.secret_key = "DEV_ONLY_SECRET"
 
 
@@ -258,11 +351,23 @@ def _pick_default_strategy(catalog: dict, asset: str) -> str:
     return str(sid or "").lower()
 @app.route("/strategy")
 def strategy():
+    # --- AUTH GATE (disabled): view=pythia now uses overlay (premium UX) ---
+    # (kept for reference)
+    # --- /AUTH GATE ---
     catalog = _load_catalog()
 
     asset = (request.args.get("asset") or "BTC").upper()
     strategy_id = (request.args.get("strategy") or "").lower()
     view = (request.args.get("view") or "live").strip().lower()
+    # --- PRO OVERLAY (premium UX) ---
+    show_pro_overlay = False
+    blocked_view = None
+    if (view in ("pythia", "pro")) and (not current_user.is_authenticated):
+        blocked_view = view
+        show_pro_overlay = True
+        view = "live"
+    # --- /PRO OVERLAY ---
+
 
     # aliasy (stare linki)
     if view == "static":
@@ -287,6 +392,14 @@ def strategy():
             abort(404)
 
     folder = f"{asset.lower()}_{strategy_id}"
+
+    # --- remember last context (for /account "Dalej" + "Pythia") ---
+    try:
+        session["last_asset"] = asset
+        session["last_strategy"] = strategy_id
+    except Exception:
+        pass
+
     base_url = f"/static/strategies_current/{folder}"
 
     # obrazy
@@ -313,7 +426,7 @@ def strategy():
     layer_body = (layer.get("body") or "").strip()
 
     # PRO (placeholder)
-    if view == "pro":
+    if view == "pro" and (not show_pro_overlay):
         next_url = url_for("strategy", asset=asset, strategy=strategy_id, view="pro")
         return render_template(
             "strategy_pro_placeholder.html",
@@ -321,6 +434,10 @@ def strategy():
             asset=asset,
             strategy=strategy_id,
             view=view,
+
+            show_pro_overlay=show_pro_overlay,
+
+            blocked_view=blocked_view,
             next_url=next_url,
         )
 
@@ -364,6 +481,8 @@ def strategy():
         asset=asset,
         strategy=strategy_id,
         view=view,
+        show_pro_overlay=show_pro_overlay,
+        blocked_view=blocked_view,
         layer_headline=layer_headline,
         layer_body=layer_body,
         img_static_url=img_static_url,
@@ -449,10 +568,20 @@ def admin_txt():
         meta_path=str(meta_path),
         meta_mtime_utc=mtime_utc,
         layer_key=layer_key,
+        about_data=load_page_content("about"),
+        legal_data=load_page_content("legal"),
     )
 
 @app.route("/admin-txt/save", methods=["POST"])
 def admin_txt_save():
+    # jeśli zapis strony statycznej
+    page_id = request.form.get("page_id")
+    if page_id in {"about", "legal"}:
+        title = (request.form.get("title") or "").strip()
+        body = (request.form.get("body") or "").strip()
+        save_page_content(page_id, title, body)
+        return redirect(url_for("admin_txt"))
+
     asset = (request.form.get("asset") or "BTC").upper()
     strategy_id = (request.form.get("strategy") or "ltf").lower()
     view = (request.form.get("view") or "live").strip().lower()
@@ -483,3 +612,52 @@ def admin_txt_save():
 
     # wróć do edytora, pokaż aktualny stan
     return redirect(url_for("admin_txt", asset=asset, strategy=strategy_id, view=view))
+
+
+# =========================
+# Static pages (About / Legal)
+#   zapis: static/content/pages/<page_id>.json
+# =========================
+
+def _page_path(page_id: str) -> Path:
+    return BASE_DIR / "static" / "content" / "pages" / f"{page_id}.json"
+
+
+def load_page_content(page_id: str) -> dict:
+    p = _page_path(page_id)
+    data = read_json(p)
+    if not isinstance(data, dict):
+        data = {}
+    data.setdefault("title", "")
+    data.setdefault("body", "")
+    return data
+
+
+def save_page_content(page_id: str, title: str, body: str) -> None:
+    p = _page_path(page_id)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "title": title.strip(),
+        "body": body.strip(),
+    }
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(p)
+
+
+@app.route("/o-projekcie")
+def page_about():
+    data = load_page_content("about")
+    return render_template("page_public.html", page=data)
+
+
+@app.route("/nota-prawna")
+def page_legal():
+    data = load_page_content("legal")
+    return render_template("page_public.html", page=data)
+
+# --- healthcheck (liveness) ---
+@app.get("/health")
+def health():
+    return "ok", 200
+

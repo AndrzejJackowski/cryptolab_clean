@@ -44,3 +44,18 @@ static/content/strategies/*.catalog.json
 static/content/strategies/catalog.json
 static/content/strategies_current.catalog.json
 scripts/
+
+# local sqlite (never in prod)
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# --- local backups made during fixes ---
+*.bak_*
+*.broken_*
+*.rollback_*
+*.disabled_*
+routes.py.bak_*
+app.py.bak_*
+config.py.bak_*

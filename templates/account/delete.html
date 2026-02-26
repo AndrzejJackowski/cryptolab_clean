@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Usuń konto</h2>
+<p>Potwierdź hasłem. Tej operacji nie da się cofnąć.</p>
+<form method="post" action="/account/delete">
+  <div>
+    <label>Hasło</label><br>
+    <input name="password" type="password" required>
+  </div>
+  <div style="margin-top:10px;">
+    <button type="submit">Usuń konto</button>
+  </div>
+</form>
+{% endblock %}

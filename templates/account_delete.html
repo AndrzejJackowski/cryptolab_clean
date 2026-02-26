@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Usuń konto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="font-family:system-ui;max-width:900px;margin:40px">
+  <h1>Usuń konto</h1>
+    <p style="margin:10px 0;color:#444">Jesteś zalogowany jako: <b>{{ user.email }}</b></p>
+
+
+
+
+
+  <p>To działanie jest <b>nieodwracalne</b> (konto zostanie dezaktywowane, a e-mail zanonimizowany, żebyś mógł/mogła zarejestrować się ponownie).</p>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+      <div style="margin:12px 0">
+        {% for cat, m in msgs %}
+          <div style="padding:10px;border-radius:10px;margin:8px 0;border:1px solid #ddd">
+            <b>{{ cat }}</b>: {{ m }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <form method="post" action="/account/delete" style="margin-top:18px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="margin:10px 0">
+        <label>Wpisz swój e-mail (dokładnie), aby potwierdzić:</label><br>
+      <input id="confirm_email" name="confirm" type="email" placeholder="{{ user.email }}" autocomplete="off" style="padding:10px;border:1px solid #ddd;border-radius:10px;width:280px">
+    </div>
+
+    <div style="margin:10px 0">
+      <label>Podaj hasło:</label><br>
+      <input type="password" name="password" style="padding:10px;border:1px solid #ddd;border-radius:10px;width:280px">
+<div style="margin:8px 0 16px"><a href="/forgot-password?email={{ user.email }}" style="font-size:0.95em">Nie pamiętasz hasła?</a></div>
+
+    </div>
+
+    
+    <div style="margin:12px 0 10px">
+      <label style="display:flex;gap:10px;align-items:center;color:#111">
+        <input type="checkbox" id="confirm_irreversible" name="confirm_irreversible" value="1">
+        Rozumiem, że usunięcia konta nie da się cofnąć.
+      </label>
+    </div>
+<button type="submit" id="deleteBtn" disabled style="padding:10px 14px;border:0;border-radius:10px;background:#b00020;color:#fff;cursor:pointer">
+      Tak, usuń konto
+    </button>
+
+    <a href="/account" style="margin-left:12px">Anuluj</a>
+  </form>
+<script>
+(function(){
+  const expected = ("{{ user.email|e }}" || "").trim().toLowerCase();
+  const input = document.getElementById("confirm_email");
+const btn = document.getElementById("deleteBtn");
+
+    // --- CHK_GUARD ---
+    const chk = document.getElementById("confirm_irreversible");
+    if(!input || !btn) return;
+
+    function updateDeleteBtn(){
+      const okEmail = ((input && input.value) || "").trim().toLowerCase() === expected;
+      const okChk = !!(chk && chk.checked);
+      const ok = okEmail && okChk;
+      btn.disabled = !ok;
+      btn.style.opacity = ok ? "1" : "0.5";
+      btn.style.cursor = ok ? "pointer" : "not-allowed";
+    }
+
+    input.addEventListener("input", updateDeleteBtn);
+    if (chk) chk.addEventListener("change", updateDeleteBtn);
+    updateDeleteBtn();
+    // --- /CHK_GUARD ---
+
+})();
+</script>
+</body>
+</html>

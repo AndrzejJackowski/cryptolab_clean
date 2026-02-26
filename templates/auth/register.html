@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Rejestracja</h2>
+<form method="post" action="/register">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="form_ts" value="{{ now_ts }}">
+  <div style="position:absolute;left:-9999px;top:-9999px;height:0;width:0;overflow:hidden" aria-hidden="true">
+    <label>Website</label>
+    <input type="text" name="website" value="">
+  </div>
+<!-- anti-bot honeypot -->
+<div style="display:none">
+  <label>Website</label>
+</div>
+
+  <div>
+    <label>E-mail</label><br>
+    <input name="email" type="email" required>
+  </div>
+  <div style="margin-top:10px;">
+    <label>Hasło (min 8 znaków)</label><br>
+    <input name="password" type="password" required>
+  </div>
+  <div style="margin-top:10px;">
+    
+  {% if show_captcha and turnstile_site_key %}
+    <div style="margin:12px 0">
+      <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+    </div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {% endif %}
+<button type="submit">Utwórz konto</button>
+  </div>
+</form>
+<p style="margin-top:10px;">Masz konto? <a href="/login">Logowanie</a></p>
+{% endblock %}

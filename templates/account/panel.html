@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Panel użytkownika</h2>
+<p><strong>E-mail:</strong> {{ current_user.email }}</p>
+<div style="margin:16px 0 18px 0;max-width:720px;border-radius:18px;padding:16px 16px 14px 16px;
+            border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.96);
+            box-shadow:0 10px 30px rgba(0,0,0,.08)">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>
+      <div style="font-weight:800;font-size:14px;letter-spacing:.02em;color:#0b1220">Co dalej?</div>
+      <div style="margin-top:6px;color:#4b5563;font-size:12px;line-height:1.4">
+        Wróć do początku — albo przejdź dalej do Pythii.
+      </div>
+    </div>
+
+    {% set last_asset = session.get('last_asset','BTC') %}
+    {% set last_strategy = session.get('last_strategy','ltf') %}
+    <div style="color:#6b7280;font-size:12px">
+      Ostatnio: <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace">{{ last_asset }}/{{ last_strategy }}</span>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+<a href="/strategy?asset={{ last_asset }}&strategy={{ last_strategy }}&view=pythia"
+       style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;
+              background:#111827;color:#fff;text-decoration:none;font-weight:800;border:1px solid rgba(255,255,255,.14)">
+      Pythia →
+    </a>
+
+    <a href="/strategy"
+       style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;
+              background:#fff;color:#111;text-decoration:none;font-weight:800;border:1px solid rgba(0,0,0,.12)">
+      Strategia (start)
+    </a>
+
+    <a href="/account/delete"
+       style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;
+              background:#fff;color:#7f1d1d;text-decoration:none;font-weight:800;border:1px solid rgba(127,29,29,.25)">
+      Usuń konto
+    </a>
+  </div>
+
+  <div style="margin-top:10px;color:#6b7280;font-size:12px">
+    Po zalogowaniu masz dostęp do wszystkich widoków. Możesz wracać “wstecz” w przeglądarce bez utraty stanu.
+  </div>
+</div>
+{% if current_user.is_admin %}
+  <p><a href="/admin/stats">Statystyki</a></p>
+{% endif %}
+{% endblock %}

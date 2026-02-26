@@ -108,6 +108,35 @@
     window.location.href = buildUrl(assetSelect.value, strategySelect.value, viewSelect.value);
   });
 </script>
+  <hr>
+
+  <h2>Strony statyczne</h2>
+
+  <h3>O projekcie</h3>
+  <form method="POST" action="/admin-txt/save" style="margin-bottom:24px">
+    <input type="hidden" name="page_id" value="about">
+    <label style="display:block;margin:8px 0 6px 0;font-weight:700">Tytuł</label>
+    <input type="text" name="title" value="{{ about_data.title }}" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px">
+    <label style="display:block;margin:12px 0 6px 0;font-weight:700">Treść</label>
+    <textarea name="body" rows="8" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px">{{ about_data.body }}</textarea>
+    <div style="margin-top:10px">
+      <button type="submit" style="padding:10px 14px;border:0;border-radius:10px;background:#111;color:#fff;cursor:pointer">Zapisz (O projekcie)</button>
+    </div>
+  </form>
+
+  <hr>
+
+  <h3>Nota prawna</h3>
+  <form method="POST" action="/admin-txt/save">
+    <input type="hidden" name="page_id" value="legal">
+    <label style="display:block;margin:8px 0 6px 0;font-weight:700">Tytuł</label>
+    <input type="text" name="title" value="{{ legal_data.title }}" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px">
+    <label style="display:block;margin:12px 0 6px 0;font-weight:700">Treść</label>
+    <textarea name="body" rows="8" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px">{{ legal_data.body }}</textarea>
+    <div style="margin-top:10px">
+      <button type="submit" style="padding:10px 14px;border:0;border-radius:10px;background:#111;color:#fff;cursor:pointer">Zapisz (Nota prawna)</button>
+    </div>
+  </form>
 
 </body>
 </html>

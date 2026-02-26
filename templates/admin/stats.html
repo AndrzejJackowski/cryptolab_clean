@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Statystyki</h2>
+
+<h3>Ostatnie 24h</h3>
+<ul>
+  <li>Odwiedziny (PV): {{ pv_24h }}</li>
+  <li>Unikalni (UV): {{ uv_24h }}</li>
+  <li>Logowania: {{ log_24h }}</li>
+</ul>
+
+<h3>Ostatnie 7 dni</h3>
+<ul>
+  <li>Odwiedziny (PV): {{ pv_7d }}</li>
+  <li>Unikalni (UV): {{ uv_7d }}</li>
+  <li>Logowania: {{ log_7d }}</li>
+</ul>
+
+<h3>Aktywni zalogowani</h3>
+<p>Użytkownicy aktywni w ostatnich 15 min: <strong>{{ active_users }}</strong></p>
+{% endblock %}
